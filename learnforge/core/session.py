@@ -23,6 +23,7 @@ class ExerciseAttempt(BaseModel):
     score: float
     passed: bool
     feedback: str
+    topic: str = ""  # breadcrumb derived from folder path, e.g. "DeepLearning / Training"
     attempted_at: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )

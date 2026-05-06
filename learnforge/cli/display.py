@@ -126,12 +126,20 @@ def display_session_summary(session) -> None:  # type: ignore[type-arg]
     table.add_column("Answer / Submission", min_width=28)
     table.add_column("Result", min_width=8)
 
+    prev_topic: str | None = None
     for i, attempt in enumerate(session.attempts, 1):
+        # Insert a topic section header whenever the topic changes.
+        if attempt.topic != prev_topic:
+            if prev_topic is not None:
+                table.add_section()
+            label = attempt.topic or "General"
+            table.add_row("", f"[bold dim]{label}[/]", "", "", "", "")
+            prev_topic = attempt.topic
+
         score_pct = f"{attempt.score * 100:.0f}%"
         s_color = "green" if attempt.score >= 0.7 else "yellow" if attempt.score >= 0.4 else "red"
         icon = "[green]✓ PASS[/]" if attempt.passed else "[red]✗ FAIL[/]"
 
-        # Truncate long submissions for display
         sub = attempt.submission.replace("\n", " ").strip()
         if len(sub) > 40:
             sub = sub[:37] + "…"

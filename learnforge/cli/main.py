@@ -8,6 +8,7 @@ Commands:
 from __future__ import annotations
 
 import sys
+from itertools import groupby
 from pathlib import Path
 
 import typer
@@ -83,6 +84,19 @@ def _flush_stdin() -> None:
         termios.tcflush(sys.stdin, termios.TCIFLUSH)
     except Exception:
         pass  # non-TTY (piped input, CI, tests) — silently skip
+
+
+def _topic_path(ex_path: Path, exercises_dir: Path) -> str:
+    """Return a ' / '-separated breadcrumb for the exercise's containing folder.
+
+    exercises/DeepLearning/Training/Sequential/001.yaml, root=exercises
+    → 'DeepLearning / Training / Sequential'
+    """
+    try:
+        rel = ex_path.parent.relative_to(exercises_dir)
+        return " / ".join(rel.parts) if rel.parts else ""
+    except ValueError:
+        return ""
 
 
 def _collect_multiline(prompt_text: str = "Enter your response") -> str:
@@ -275,20 +289,25 @@ def start(
 
     total_exercises = len(discovered)
     console.print(
-        f"\n[bold]LearnForge[/]  —  {total_exercises} exercise(s) found\n"
+        f"\n[bold]LearnForge[/]  —  {total_exercises} exercise(s) found"
     )
 
-    for i, (path, ex) in enumerate(discovered, 1):
-        diff_color = {
-            "beginner": "green",
-            "intermediate": "yellow",
-            "advanced": "red",
-        }.get(ex.difficulty.value, "white")
-        console.print(
-            f"  [dim]{i:>3}.[/]  "
-            f"[{diff_color}]{ex.type.value:<12}[/]  "
-            f"[bold]{ex.title}[/]"
-        )
+    # Group by folder path so the list shows a navigable hierarchy.
+    _diff_color = {"beginner": "green", "intermediate": "yellow", "advanced": "red"}
+    global_idx = 0
+    for topic, group_iter in groupby(discovered, key=lambda item: _topic_path(item[0], exercises_dir)):
+        items = list(group_iter)
+        header = topic or "General"
+        console.print(f"\n  [bold]{header}[/]")
+        console.print(f"  [dim]{'─' * len(header)}[/]")
+        for path, ex in items:
+            global_idx += 1
+            diff_color = _diff_color.get(ex.difficulty.value, "white")
+            console.print(
+                f"    [dim]{global_idx:>3}.[/]  "
+                f"[{diff_color}]{ex.type.value:<12}[/]  "
+                f"[bold]{ex.title}[/]"
+            )
 
     console.print()
     choice = Prompt.ask(
@@ -320,10 +339,12 @@ def start(
     try:
         for seq, (ex_path, _) in enumerate(exercises_to_run, 1):
             overall_num = start_idx + seq  # position in the full list
+            topic = _topic_path(ex_path, exercises_dir)
+            topic_str = f"  [dim]{topic}[/]" if topic else ""
             console.print(
                 f"\n[bold dim]─── Exercise {overall_num} of {total_exercises} "
-                f"({'last' if seq == run_count else f'{run_count - seq} remaining'}) "
-                f"───[/bold dim]\n"
+                f"({'last' if seq == run_count else f'{run_count - seq} remaining'})"
+                f"{topic_str} ───[/bold dim]\n"
             )
 
             outcome: tuple[str, EvaluationResult] | None = None
@@ -363,6 +384,7 @@ def start(
                     exercise_path=str(ex_path),
                     exercise_type=ex.type.value if ex else "unknown",
                     title=ex.title if ex else str(ex_path.stem),
+                    topic=topic,
                     submission=submission_text[:500],
                     score=result.score,
                     passed=result.passed,

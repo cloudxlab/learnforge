@@ -80,6 +80,32 @@ class TestSaveSession:
         data = json.loads(path.read_text())
         assert len(data["attempts"]) == 2
 
+    def test_topic_field_stored(self, tmp_path):
+        attempt = ExerciseAttempt(
+            exercise_id="t",
+            exercise_path="p",
+            exercise_type="mcq",
+            title="T",
+            submission="A",
+            score=1.0,
+            passed=True,
+            feedback="ok",
+            topic="DeepLearning / Training",
+        )
+        s = Session()
+        s.record(attempt)
+        path = save_session(s, base_dir=tmp_path)
+        import json
+        data = json.loads(path.read_text())
+        assert data["attempts"][0]["topic"] == "DeepLearning / Training"
+
+    def test_topic_defaults_to_empty(self):
+        attempt = ExerciseAttempt(
+            exercise_id="t", exercise_path="p", exercise_type="mcq",
+            title="T", submission="A", score=1.0, passed=True, feedback="ok",
+        )
+        assert attempt.topic == ""
+
     def test_submission_truncated_at_500(self, tmp_path):
         attempt = ExerciseAttempt(
             exercise_id="t",
