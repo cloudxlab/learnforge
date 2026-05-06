@@ -326,7 +326,27 @@ def start(
                 f"───[/bold dim]\n"
             )
 
-            outcome = _run_exercise(ex_path)
+            outcome: tuple[str, EvaluationResult] | None = None
+            while True:
+                outcome = _run_exercise(ex_path)
+
+                if outcome is None:
+                    break  # error or skip — no retry
+
+                _, result = outcome
+                if result.passed:
+                    break  # correct — advance
+
+                # Failed — offer a retry before recording the attempt.
+                _flush_stdin()
+                retry = Prompt.ask(
+                    "\nRetry this exercise?",
+                    choices=["y", "n"],
+                    default="y",
+                ).strip().lower()
+                if retry != "y":
+                    break
+                console.print()  # visual gap before re-displaying the exercise
 
             if outcome is not None:
                 submission_text, result = outcome
