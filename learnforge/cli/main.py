@@ -7,6 +7,7 @@ Commands:
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import typer
@@ -75,6 +76,15 @@ def _get_provider_or_exit():
         raise typer.Exit(1)
 
 
+def _flush_stdin() -> None:
+    """Discard buffered keystrokes so leftover Enter presses don't fire the next prompt."""
+    try:
+        import termios
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)
+    except Exception:
+        pass  # non-TTY (piped input, CI, tests) — silently skip
+
+
 def _collect_multiline(prompt_text: str = "Enter your response") -> str:
     """Collect multi-line input; two consecutive blank lines = done."""
     console.print(f"\n[dim]{prompt_text} (press Enter twice to finish):[/]\n")
@@ -116,9 +126,10 @@ def _run_exercise(
         assert isinstance(exercise, FillBlankExercise)
         submission = Prompt.ask("\nFill in the blank").strip()
         provider = _get_provider_or_exit()
-        result = get_evaluator(ExerciseType.FILL_BLANK, provider=provider).evaluate(
-            submission, exercise
-        )
+        with console.status("[dim]Evaluating with AI…[/]", spinner="dots"):
+            result = get_evaluator(ExerciseType.FILL_BLANK, provider=provider).evaluate(
+                submission, exercise
+            )
 
     elif exercise.type == ExerciseType.WRITEUP:
         assert isinstance(exercise, WriteupExercise)
@@ -126,10 +137,12 @@ def _run_exercise(
         if not submission:
             display_error("Empty response — skipping this exercise.")
             return None
+        console.print("[dim]✓ Submission received — evaluating…[/]")
         provider = _get_provider_or_exit()
-        result = get_evaluator(ExerciseType.WRITEUP, provider=provider).evaluate(
-            submission, exercise
-        )
+        with console.status("[dim]Evaluating with AI…[/]", spinner="dots"):
+            result = get_evaluator(ExerciseType.WRITEUP, provider=provider).evaluate(
+                submission, exercise
+            )
 
     elif exercise.type == ExerciseType.CODE:
         assert isinstance(exercise, CodeExercise)
@@ -348,6 +361,7 @@ def start(
 
             # Prompt before advancing (except after the last exercise).
             if seq < run_count:
+                _flush_stdin()  # discard any Enter presses buffered during evaluation
                 cont = Prompt.ask(
                     "Press [bold]Enter[/] for the next exercise, or [bold]q[/] to stop",
                     default="",
