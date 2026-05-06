@@ -1,0 +1,43 @@
+id: ml_004
+type: code
+title: Implement Binary Search
+difficulty: intermediate
+concept_tags:
+  - algorithms
+  - binary_search
+  - divide_and_conquer
+  - time_complexity
+
+prompt: |
+  Implement the binary search algorithm in Python.
+
+  Requirements:
+  - Function signature: binary_search(arr: list, target: int) -> int
+  - Input: a sorted list of integers and a target value
+  - Output: the index of target if found, or -1 if not found
+  - Time complexity: O(log n)
+
+  Do not use Python's built-in bisect module.
+
+starter_code: |
+  def binary_search(arr: list, target: int) -> int:
+      """
+      Search for target in a sorted list using binary search.
+
+      Returns the index of target, or -1 if not found.
+      """
+      # Your implementation here
+      pass
+
+rubric:
+  test_file: tests/test_004_binary_search.py
+  timeout_seconds: 10
+  language: python
+  passing_threshold: 1.0
+
+metadata:
+  topic: Algorithms & Data Structures
+  estimated_minutes: 20
+  learning_objective: |
+    Understand divide-and-conquer by implementing an algorithm where
+    each step eliminates half the search space.

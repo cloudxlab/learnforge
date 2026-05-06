@@ -1,0 +1,33 @@
+id: ml_003
+type: writeup
+title: Explain Overfitting
+difficulty: intermediate
+concept_tags:
+  - overfitting
+  - generalization
+  - bias_variance_tradeoff
+  - regularization
+
+prompt: |
+  Explain overfitting in your own words.
+
+  Your answer should cover:
+  1. What overfitting is
+  2. Why it happens
+  3. At least one technique to prevent it
+
+rubric:
+  must_include:
+    - training performance
+    - generalization
+    - test data
+  scoring_dimensions:
+    - correctness
+    - depth
+    - clarity
+  min_words: 40
+  passing_threshold: 0.60
+
+metadata:
+  topic: Model Evaluation
+  estimated_minutes: 10

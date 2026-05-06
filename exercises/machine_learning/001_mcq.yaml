@@ -1,0 +1,28 @@
+id: ml_001
+type: mcq
+title: Gradient Descent Objective
+difficulty: beginner
+concept_tags:
+  - gradient_descent
+  - optimization
+  - loss_functions
+
+prompt: |
+  What does gradient descent minimize?
+
+options:
+  A: The number of training examples
+  B: The loss function (cost function)
+  C: The learning rate
+  D: The model's accuracy on the training set
+
+answer: B
+
+metadata:
+  topic: Machine Learning Fundamentals
+  estimated_minutes: 2
+  explanation: |
+    Gradient descent is an iterative optimization algorithm that adjusts
+    model parameters in the direction that reduces the loss function.
+    It does NOT directly maximize accuracy — accuracy is a downstream
+    consequence of minimizing loss.

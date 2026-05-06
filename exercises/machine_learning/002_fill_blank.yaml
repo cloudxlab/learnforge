@@ -1,0 +1,29 @@
+id: ml_002
+type: fill_blank
+title: Gradient Descent Target
+difficulty: beginner
+concept_tags:
+  - gradient_descent
+  - optimization
+  - loss_functions
+
+prompt: |
+  Gradient descent is an iterative optimization algorithm that minimizes
+  the ______ by updating model parameters in the direction of the
+  negative gradient.
+
+rubric:
+  acceptable_patterns:
+    - loss function
+    - cost function
+    - objective function
+    - error function
+    - loss
+    - cost
+  semantic_check: true
+  passing_threshold: 0.70
+
+metadata:
+  topic: Machine Learning Fundamentals
+  estimated_minutes: 3
+  hint: Think about what gradient descent is trying to reduce during training.
